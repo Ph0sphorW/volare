@@ -9,5 +9,8 @@ dependencies {
   compileOnly(libs.mixin)
   compileOnly(libs.mixinExtras)
 
+  compileOnly(libs.lombok)
+  compileOnly(libs.configurate.yaml)
+  annotationProcessor(libs.lombok)
   annotationProcessor(libs.mixinExtras)
 }
