@@ -33,6 +33,10 @@ public abstract class MixinLivingEntity {
         }
         if (player instanceof final ElytraAeronauticsPlayer aeronauticsPlayer) {
             if (aeronauticsPlayer.volare$isElytraAeronauticsNoChunk()) {
+                if (!self.isFallFlying()) {
+                    ElytraAeronauticsHelper.handleCruiseDeactivate(player);
+                    return;
+                }
                 if (aeronauticsPlayer.volare$getBoostTicksRemaining() > 0) {
                     ElytraAeronauticsHelper.applyBoostTick(player);
                     aeronauticsPlayer.volare$setBoostTicksRemaining(aeronauticsPlayer.volare$getBoostTicksRemaining() - 1);
