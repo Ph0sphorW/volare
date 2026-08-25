@@ -2,7 +2,6 @@
   "required": true,
   "minVersion": "0.8.7",
   "package": "org.icarus.volare.mixin.core",
-  "plugin": "org.icarus.volare.mixin.plugins.CorePlugin",
   "target": "@env(DEFAULT)",
   "compatibilityLevel": "JAVA_21",
   "server": [
@@ -11,6 +10,7 @@
     "MixinEntity",
     "MixinLivingEntity",
     "MixinChunkMap",
+    "MixinServerLevel",
     "MixinFireworkRocketItem",
     "MixinServerGamePacketListenerImpl"
   ]

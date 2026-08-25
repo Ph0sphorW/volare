@@ -78,7 +78,6 @@ public class ElytraAeronauticsHelper {
 
     /**
      * 根据速度与高度判断是否应进入/退出巡航模式
-     * TODO 死了，转移世界，退出游戏也要特判
      */
     public void flightBehaviour(final ServerPlayer player, final Vec3 velocity) {
         if (!VolareConfig.get().isEnableNoChunkLoad()) {
@@ -108,26 +107,38 @@ public class ElytraAeronauticsHelper {
     }
 
     public void handleCruiseDeactivate(final ServerPlayer player) {
-        if (((ElytraAeronauticsPlayer) player).volare$isElytraAeronauticsNoChunk()) {
-            ((ElytraAeronauticsPlayer) player).volare$setElytraAeronauticsNoChunk(false);
-            final double exitSpeed = VolareConfig.get().getExitCruiseSpeed();
-            if (exitSpeed > 0.0D) {
-                final Vec3 delta = player.getDeltaMovement();
-                final double exitSpeedPerTick = exitSpeed / 20.0D;
-                if (delta.lengthSqr() > exitSpeedPerTick * exitSpeedPerTick) {
-                    player.setDeltaMovement(delta.normalize().scale(exitSpeedPerTick));
-                    player.connection.send(new ClientboundSetEntityMotionPacket(player));
-                }
-            }
-
-            if (VolareConfig.get().isDoSendMessages()) {
-                player.sendSystemMessage(Component.literal(VolareConfig.get().getEndMessage()), true);
-            }
-            try {
-                ca.spottedleaf.moonrise.common.PlatformHooks.get().addPlayerToDistanceMaps(player.level(), player);
-                player.level().getChunkSource().chunkMap.getDistanceManager().addPlayer(SectionPos.of(player), player);
-            } catch (final Exception ignored) {
+        if (!handleCruiseDeactivateQuiet(player)) {
+            return;
+        }
+        final double exitSpeed = VolareConfig.get().getExitCruiseSpeed();
+        if (exitSpeed > 0.0D) {
+            final Vec3 delta = player.getDeltaMovement();
+            final double exitSpeedPerTick = exitSpeed / 20.0D;
+            if (delta.lengthSqr() > exitSpeedPerTick * exitSpeedPerTick) {
+                player.setDeltaMovement(delta.normalize().scale(exitSpeedPerTick));
+                player.connection.send(new ClientboundSetEntityMotionPacket(player));
             }
         }
+
+        if (VolareConfig.get().isDoSendMessages()) {
+            player.sendSystemMessage(Component.literal(VolareConfig.get().getEndMessage()), true);
+        }
+    }
+
+    /**
+     * 静默退出巡航
+     */
+    public boolean handleCruiseDeactivateQuiet(final ServerPlayer player) {
+        if (!((ElytraAeronauticsPlayer) player).volare$isElytraAeronauticsNoChunk()) {
+            return false;
+        }
+        ((ElytraAeronauticsPlayer) player).volare$setElytraAeronauticsNoChunk(false);
+        ((ElytraAeronauticsPlayer) player).volare$setBoostTicksRemaining(0);
+        try {
+            ca.spottedleaf.moonrise.common.PlatformHooks.get().addPlayerToDistanceMaps(player.level(), player);
+            player.level().getChunkSource().chunkMap.getDistanceManager().addPlayer(SectionPos.of(player), player);
+        } catch (final Exception ignored) {
+        }
+        return true;
     }
 }

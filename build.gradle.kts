@@ -10,7 +10,7 @@ dependencies {
   compileOnly(libs.mixinExtras)
 
   compileOnly(libs.lombok)
-  compileOnly(libs.configurate.yaml)
+  implementation(libs.configlib.yaml)
   annotationProcessor(libs.lombok)
   annotationProcessor(libs.mixinExtras)
 }

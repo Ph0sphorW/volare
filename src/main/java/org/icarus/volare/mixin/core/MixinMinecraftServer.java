@@ -11,24 +11,26 @@ package org.icarus.volare.mixin.core;
 import java.nio.file.Path;
 
 import net.minecraft.server.MinecraftServer;
-import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.icarus.volare.config.VolareConfig;
 
-/**
- * 脑血栓配置
- */
 @Mixin(value = MinecraftServer.class)
 public abstract class MixinMinecraftServer {
+    @Unique
+    private static final org.slf4j.Logger volare$LOGGER = org.slf4j.LoggerFactory.getLogger("Volare");
+
     @Shadow
     public abstract Path getServerDirectory();
 
     @Inject(method = "<init>", at = @At("TAIL"))
-    private void volare$loadConfig(final CallbackInfo callback) {
+    private void volare$init(final CallbackInfo callback) {
         VolareConfig.load(this.getServerDirectory());
+        volare$LOGGER.info("Volare - Elytra aeronautic support mixin mod");
+        volare$LOGGER.info("Made by Ph0sphorW with ❤");
     }
 }
