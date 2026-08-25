@@ -14,13 +14,7 @@ import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import org.icarus.volare.mixin.ElytraAeronauticsPlayer;
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
-import org.icarus.volare.mixin.ElytraAeronauticsPlayer;
 import org.icarus.volare.util.ElytraAeronauticsHelper;
 import org.spongepowered.asm.mixin.Mixin;
 
