@@ -31,7 +31,7 @@ public final class VolareConfig {
   public double boostTargetSpeed = 60.0D;
 
   @Comment("每 tick 沿视线方向叠加的恒定推力（方块/秒）；任意速度下均生效")
-  public double boostPower = 1.5D;
+  public double boostPower = 0.4D;
 
   @Comment("加速后允许的最大速度（方块/秒）")
   public double maxBoostSpeed = 1000.0D;

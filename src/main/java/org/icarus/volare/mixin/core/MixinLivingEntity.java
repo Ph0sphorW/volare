@@ -14,6 +14,13 @@ import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import org.icarus.volare.mixin.ElytraAeronauticsPlayer;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
+import org.icarus.volare.mixin.ElytraAeronauticsPlayer;
 import org.icarus.volare.util.ElytraAeronauticsHelper;
 import org.spongepowered.asm.mixin.Mixin;
 
@@ -40,6 +47,25 @@ public abstract class MixinLivingEntity {
             } else {
                 ElytraAeronauticsHelper.handleCruiseDeactivate(player);
             }
+        }
+    }
+
+    /**
+     * 停止滑翔时退出巡航并归零速度
+     * Man! What can I say? Manba out!
+     */
+    @WrapMethod(method = "stopFallFlying")
+    private void volare$handleStopFallFlying(final Operation<Void> original) {
+        original.call();
+        final LivingEntity self = (LivingEntity) (Object) this;
+        if (!(self instanceof final ServerPlayer player)) {
+            return;
+        }
+        if (player instanceof final ElytraAeronauticsPlayer aeronauticsPlayer
+            && aeronauticsPlayer.volare$isElytraAeronauticsNoChunk()) {
+            ElytraAeronauticsHelper.handleCruiseDeactivateQuiet(player);
+            player.setDeltaMovement(Vec3.ZERO);
+            player.connection.send(new ClientboundSetEntityMotionPacket(player));
         }
     }
 }

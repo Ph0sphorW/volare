@@ -13,7 +13,10 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 import org.icarus.volare.config.VolareConfig;
 import org.icarus.volare.mixin.ElytraAeronauticsPlayer;
@@ -92,7 +95,17 @@ public class ElytraAeronauticsHelper {
         }
     }
 
+    /**
+     * 玩家坠机了吗
+     */
+    public boolean canElytraGlide(final Player player) {
+        return LivingEntity.canGlideUsing(player.getItemBySlot(EquipmentSlot.CHEST), EquipmentSlot.CHEST);
+    }
+
     public void handleCruiseActivate(final ServerPlayer player) {
+        if (!canElytraGlide(player)) {
+            return;
+        }
         if (!((ElytraAeronauticsPlayer) player).volare$isElytraAeronauticsNoChunk()) {
             ((ElytraAeronauticsPlayer) player).volare$setElytraAeronauticsNoChunk(true);
             if (VolareConfig.get().isDoSendMessages()) {
