@@ -9,7 +9,6 @@
 package org.icarus.volare.util;
 
 import lombok.experimental.UtilityClass;
-import net.minecraft.core.SectionPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.level.ServerPlayer;
@@ -101,6 +100,9 @@ public class ElytraAeronauticsHelper {
         return LivingEntity.canGlideUsing(player.getItemBySlot(EquipmentSlot.CHEST), EquipmentSlot.CHEST);
     }
 
+    /**
+     * 进入巡航
+     */
     public void handleCruiseActivate(final ServerPlayer player) {
         if (!canElytraGlide(player)) {
             return;
@@ -109,11 +111,6 @@ public class ElytraAeronauticsHelper {
             ((ElytraAeronauticsPlayer) player).volare$setElytraAeronauticsNoChunk(true);
             if (VolareConfig.get().isDoSendMessages()) {
                 player.sendSystemMessage(Component.literal(VolareConfig.get().getStartMessage()), true);
-            }
-            try {
-                ca.spottedleaf.moonrise.common.PlatformHooks.get().removePlayerFromDistanceMaps(player.level(), player);
-                player.level().getChunkSource().chunkMap.getDistanceManager().removePlayer(player.getLastSectionPos(), player);
-            } catch (final Exception ignored) {
             }
         }
     }
@@ -146,11 +143,6 @@ public class ElytraAeronauticsHelper {
         }
         ((ElytraAeronauticsPlayer) player).volare$setElytraAeronauticsNoChunk(false);
         ((ElytraAeronauticsPlayer) player).volare$setBoostTicksRemaining(0);
-        try {
-            ca.spottedleaf.moonrise.common.PlatformHooks.get().addPlayerToDistanceMaps(player.level(), player);
-            player.level().getChunkSource().chunkMap.getDistanceManager().addPlayer(SectionPos.of(player), player);
-        } catch (final Exception ignored) {
-        }
         return true;
     }
 }
